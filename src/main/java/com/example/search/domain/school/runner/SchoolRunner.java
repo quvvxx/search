@@ -1,6 +1,6 @@
-package com.example.search.domain.school;
+package com.example.search.domain.school.runner;
 
-import com.example.search.domain.school.Service.SchoolSaveService;
+import com.example.search.domain.school.service.SchoolSaveService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

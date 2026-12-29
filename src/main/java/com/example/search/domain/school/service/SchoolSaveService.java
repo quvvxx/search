@@ -1,6 +1,6 @@
-package com.example.search.domain.school.Service;
+package com.example.search.domain.school.service;
 
-import com.example.search.domain.school.ChosungExtractor;
+import com.example.search.domain.school.util.ChosungExtractor;
 import com.example.search.domain.school.client.NeisClient;
 import com.example.search.domain.school.dto.NeisResponse;
 import com.example.search.domain.school.entity.School;

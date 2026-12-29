@@ -1,4 +1,4 @@
-package com.example.search.domain.school;
+package com.example.search.domain.school.util;
 
 import org.springframework.stereotype.Component;
 
