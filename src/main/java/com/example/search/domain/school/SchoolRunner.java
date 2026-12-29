@@ -1,0 +1,18 @@
+package com.example.search.domain.school;
+
+import com.example.search.domain.school.Service.SchoolSaveService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class SchoolRunner implements ApplicationRunner {
+    private final SchoolSaveService schoolSaveService;
+
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        schoolSaveService.saveIfEmpty();
+    }
+}

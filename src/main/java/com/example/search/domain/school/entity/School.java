@@ -21,7 +21,7 @@ public class School {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "school_code", unique = true, nullable = false, length = 20)
+    @Column(name = "school_code", length = 20)
     private String schoolCode;
 
     @Column(nullable = false, length = 100)
@@ -30,10 +30,10 @@ public class School {
     @Column(nullable = false, length = 100)
     private String chosung;
 
-    @Column(nullable = false, length = 30)
+    @Column(length = 30)
     private String kind;
 
-    @Column(nullable = false, length = 255)
+    @Column(length = 255)
     private String address;
 
     @Builder
