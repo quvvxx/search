@@ -1,7 +1,25 @@
 package com.example.search.domain.school.repository;
 
 import com.example.search.domain.school.entity.School;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
 
 public interface SchoolRepository extends JpaRepository<School, Long> {
+
+    @Query("""
+            select s from School s
+            where s.name like concat('%', :keyword, '%') escape '!'
+               or s.chosung like concat('%', :keyword, '%') escape '!'
+               or s.address like concat('%', :keyword, '%') escape '!'
+            order by
+                case when s.name like concat('%', :keyword, '%') escape '!'
+                       or s.chosung like concat('%', :keyword, '%') escape '!'
+                     then 0 else 1 end,
+                s.name, s.id
+            """)
+    List<School> search(@Param("keyword") String keyword, Limit limit);
+
 }
