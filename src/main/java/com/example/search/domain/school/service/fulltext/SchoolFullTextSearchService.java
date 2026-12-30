@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -19,6 +20,8 @@ public class SchoolFullTextSearchService {
     private static final int MAX_RESULTS = 20;
     private static final int MIN_WORD_LENGTH = 2; // MySQL ngram_token_size와 같은 값
     private static final String SPECIAL_CHARACTERS = "[^\\p{L}\\p{N}]+"; // 글자와 숫자를 제외한 모든 문자
+
+    private static final Set<String> SCHOOL_KINDS = Set.of("초등학교", "중학교", "고등학교", "특수학교");
 
     private final SchoolRepository schoolRepository;
 
@@ -31,11 +34,14 @@ public class SchoolFullTextSearchService {
 
         String query = "+" + String.join(" +", words);
         String cleanKeyword = String.join(" ", words);
+        boolean isKindOnly = SCHOOL_KINDS.contains(cleanKeyword);
 
         long start = System.nanoTime();
-        List<School> schools = schoolRepository.searchByFullText(query, cleanKeyword, Limit.of(MAX_RESULTS));
+        List<School> schools = isKindOnly
+                ? schoolRepository.findByKindOrderByNameAscIdAsc(cleanKeyword, Limit.of(MAX_RESULTS))
+                : schoolRepository.searchByFullText(query, cleanKeyword, Limit.of(MAX_RESULTS));
         double elapsedMs = (System.nanoTime() - start) / 1_000_000.0;
-        log.info("풀텍스트 검색 keyword={}, {}건, {}ms", cleanKeyword, schools.size(), elapsedMs);
+        log.info("{} 검색 keyword={}, {}건, {}ms", isKindOnly ? "학교 종류" : "풀텍스트", cleanKeyword, schools.size(), elapsedMs);
 
         return schools.stream()
                 .map(SchoolSearchResponse::from)

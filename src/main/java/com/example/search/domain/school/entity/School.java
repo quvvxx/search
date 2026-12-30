@@ -1,11 +1,6 @@
 package com.example.search.domain.school.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -13,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "schools")
+@Table(name = "schools", indexes = @Index(name = "idx_kind_name", columnList = ("kind, name")))
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class School {
 
