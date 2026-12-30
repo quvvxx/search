@@ -22,4 +22,15 @@ public interface SchoolRepository extends JpaRepository<School, Long> {
             """)
     List<School> search(@Param("keyword") String keyword, Limit limit);
 
+    @Query(value = """
+            select * from schools
+            where match(name, chosung, address)
+                  against(:query in boolean mode)
+            order by
+                case when locate(:keyword, name) > 0 or locate(:keyword, chosung) > 0
+                     then 0 else 1 end,
+                name, id
+            """, nativeQuery = true)
+    List<School> searchByFullText(@Param("query") String query,
+                                  @Param("keyword") String keyword, Limit limit);
 }
