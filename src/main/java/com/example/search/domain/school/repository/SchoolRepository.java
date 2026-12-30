@@ -27,10 +27,12 @@ public interface SchoolRepository extends JpaRepository<School, Long> {
             where match(name, chosung, address)
                   against(:query in boolean mode)
             order by
-고                case
+                case
                 when locate(:keyword, name) = 1 or locate(:keyword, chosung) = 1 then 0
-                when locate(:keyword, name) > 0 or locate(:keyword, chosung) > 0 then 1
-                else 2 end,
+                when locate(:keyword, name) >= 3 or locate(:keyword, chosung) >= 3 then 1
+                when locate(:keyword, address) > 0 then 2
+                when locate(:keyword, name) > 0 or locate(:keyword, chosung) > 0 then 3
+                else 4 end,
                 name, id
             """, nativeQuery = true)
     List<School> searchByFullText(@Param("query") String query,
