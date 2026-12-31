@@ -26,8 +26,10 @@ public interface SchoolRepository extends JpaRepository<School, Long> {
             select * from schools
             where match(name, chosung, address)
                   against(:query in boolean mode)
+              and (:kind is null or kind = :kind or locate(:kind, name) > 0)
             order by
                 case
+                when name = concat(:keyword, :kind) then -1
                 when locate(:keyword, name) = 1 or locate(:keyword, chosung) = 1 then 0
                 when locate(:keyword, name) >= 3 or locate(:keyword, chosung) >= 3 then 1
                 when locate(:keyword, address) > 0 then 2
@@ -36,7 +38,8 @@ public interface SchoolRepository extends JpaRepository<School, Long> {
                 name, id
             """, nativeQuery = true)
     List<School> searchByFullText(@Param("query") String query,
-                                  @Param("keyword") String keyword, Limit limit);
+                                  @Param("keyword") String keyword,
+                                  @Param("kind") String kind, Limit limit);
 
     List<School> findByKindOrderByNameAscIdAsc(String kind, Limit limit);
 }

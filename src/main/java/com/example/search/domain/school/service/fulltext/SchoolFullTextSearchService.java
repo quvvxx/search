@@ -32,14 +32,23 @@ public class SchoolFullTextSearchService {
             return List.of();
         }
 
-        String query = "+" + String.join(" +", words);
         String cleanKeyword = String.join(" ", words);
         boolean isKindOnly = SCHOOL_KINDS.contains(cleanKeyword);
+
+        String kind = extractKind(cleanKeyword);
+        List<String> nameWords = extractWords(cleanKeyword.substring(0, cleanKeyword.length() - kind.length()));
+        if (kind.isEmpty() || nameWords.isEmpty()) {
+            kind = null;
+            nameWords = words;
+        }
+
+        String query = "+" + String.join(" +", nameWords);
+        String nameKeyword = String.join(" ", nameWords);
 
         long start = System.nanoTime();
         List<School> schools = isKindOnly
                 ? schoolRepository.findByKindOrderByNameAscIdAsc(cleanKeyword, Limit.of(MAX_RESULTS))
-                : schoolRepository.searchByFullText(query, cleanKeyword, Limit.of(MAX_RESULTS));
+                : schoolRepository.searchByFullText(query, nameKeyword, kind, Limit.of(MAX_RESULTS));
         double elapsedMs = (System.nanoTime() - start) / 1_000_000.0;
         log.info("{} 검색 keyword={}, {}건, {}ms", isKindOnly ? "학교 종류" : "풀텍스트", cleanKeyword, schools.size(), elapsedMs);
 
@@ -53,5 +62,9 @@ public class SchoolFullTextSearchService {
                 .filter(word -> word.length() >= MIN_WORD_LENGTH)
                 .distinct()
                 .toList();
+    }
+
+    private String extractKind(String keyword) {
+        return SCHOOL_KINDS.stream().filter(keyword::endsWith).findFirst().orElse("");
     }
 }
