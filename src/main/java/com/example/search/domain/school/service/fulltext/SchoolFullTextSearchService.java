@@ -43,12 +43,13 @@ public class SchoolFullTextSearchService {
         }
 
         String query = "+" + String.join(" +", nameWords);
-        String nameKeyword = String.join(" ", nameWords);
+        String nameKeyword =  nameWords.get(nameWords.size() - 1);
+        String joinedKeyword = cleanKeyword.replace(" ", "");
 
         long start = System.nanoTime();
         List<School> schools = isKindOnly
                 ? schoolRepository.findByKindOrderByNameAscIdAsc(cleanKeyword, Limit.of(MAX_RESULTS))
-                : schoolRepository.searchByFullText(query, nameKeyword, kind, Limit.of(MAX_RESULTS));
+                : schoolRepository.searchByFullText(query, nameKeyword, joinedKeyword, kind, Limit.of(MAX_RESULTS));
         double elapsedMs = (System.nanoTime() - start) / 1_000_000.0;
         log.info("{} 검색 keyword={}, {}건, {}ms", isKindOnly ? "학교 종류" : "풀텍스트", cleanKeyword, schools.size(), elapsedMs);
 
