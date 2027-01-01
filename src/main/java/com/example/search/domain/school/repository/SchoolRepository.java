@@ -29,7 +29,7 @@ public interface SchoolRepository extends JpaRepository<School, Long> {
               and (:kind is null or kind = :kind or locate(:kind, name) > 0)
             order by
                 case
-트                when locate(:joinedKeyword, name) = 1 then -2
+                when locate(:joinedKeyword, name) = 1 then -2
                 when name = concat(:keyword, :kind) then -1
                 when locate(:keyword, name) = 1 or locate(:keyword, chosung) = 1 then 0
                 when locate(:keyword, name) >= 3 or locate(:keyword, chosung) >= 3 then 1
