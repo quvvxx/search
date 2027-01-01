@@ -5,6 +5,7 @@ import com.example.search.domain.school.entity.School;
 import com.example.search.domain.school.repository.SchoolRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +22,11 @@ public class SchoolFullTextSearchService {
     private static final int MIN_WORD_LENGTH = 2; // MySQL ngram_token_size와 같은 값
     private static final String SPECIAL_CHARACTERS = "[^\\p{L}\\p{N}]+"; // 글자와 숫자를 제외한 모든 문자
 
-    private static final Set<String> SCHOOL_KINDS = Set.of("초등학교", "중학교", "고등학교", "특수학교");
+    private static final Set<String> SCHOOL_KINDS = Set.of("초등학교", "중학교", "고등학교", "특수학교", "학교");
 
     private final SchoolRepository schoolRepository;
 
+    @Cacheable("schoolSearch")
     @Transactional(readOnly = true)
     public List<SchoolSearchResponse> search(String keyword) {
         List<String> words = extractWords(keyword);
@@ -36,7 +38,7 @@ public class SchoolFullTextSearchService {
         boolean isKindOnly = SCHOOL_KINDS.contains(cleanKeyword);
 
         String kind = extractKind(cleanKeyword);
-        List<String> nameWords = extractWords(cleanKeyword.substring(0, cleanKeyword.length() - kind.length()));
+        List<String> nameWords = extractWords(cleanKeyword.replace(kind, " "));
         if (kind.isEmpty() || nameWords.isEmpty()) {
             kind = null;
             nameWords = words;
@@ -66,6 +68,6 @@ public class SchoolFullTextSearchService {
     }
 
     private String extractKind(String keyword) {
-        return SCHOOL_KINDS.stream().filter(keyword::endsWith).findFirst().orElse("");
+        return SCHOOL_KINDS.stream().filter(keyword::contains).findFirst().orElse("");
     }
 }
